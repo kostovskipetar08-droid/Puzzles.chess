@@ -20,7 +20,6 @@
             margin-bottom: 5px;
         }
         
-        /* Логин екран */
         #login-screen {
             max-width: 350px;
             margin: 60px auto;
@@ -56,7 +55,6 @@
         .login-btn:hover { background-color: #039be5; }
         #login-err { color: #f44336; font-weight: bold; margin-top: 10px; }
 
-        /* Главен контејнер за загатките */
         .container {
             max-width: 600px;
             margin: 0 auto;
@@ -103,7 +101,6 @@
             letter-spacing: 1px;
         }
 
-        /* Медија проверка за мобилни уреди */
         @media (max-width: 600px) {
             h1 { font-size: 20px; }
             #board { width: 320px; }
@@ -127,7 +124,7 @@
         <div class="container">
             <div class="nav-buttons">
                 <button class="nav-btn" onclick="changePuzzle(-1)">◀ Претходна</button>
-                <span id="puzzle-number" style="align-self: center; font-weight: bold;">Загатка 1/3</span>
+                <span id="puzzle-number" style="align-self: center; font-weight: bold;">Загатка 1/6</span>
                 <button class="nav-btn" onclick="changePuzzle(1)">Следна ▶</button>
             </div>
 
@@ -148,7 +145,6 @@
         var board;
         var game = new Chess();
 
-        // База со загатки (Само за влечење на точниот потег!)
         var puzzles = [
             {
                 fen: 'rnbqkbnr/pppp1p1p/6p1/4p2Q/3PP3/8/PPP2PPP/RNB1KBNR b KQkq - 1 3',
@@ -176,16 +172,42 @@
                 targetSquare: 'e5',
                 correctFeedback: '🎉 ОДЛИЧНО! Потегот e5 (Advance Variation) е одлично оружје против овој систем!',
                 wrongFeedback: '❌ Пробај пак! Петко бара да го притиснеш црниот со туркање на пешакот напред.'
+            },
+            {
+                fen: 'r1bqk1nr/pppp1ppp/2n5/2b5/3NP3/2p5/PPB2PPP/RNBQK2R w KQkq - 0 7',
+                orientation: 'white',
+                text: 'Петко вели: Твојата омилена Шкотска замка! Црниот се полакоми. Време е за жртва на ловецот за да му го срушиме кралот!',
+                sourceSquare: 'c4',
+                targetSquare: 'f7',
+                correctFeedback: '🔥 ТАКТИЧКИ МАЈСТОР! Bxf7+ е брутална жртва на ловецот! Кралот мора да го изеде и излегува на чистина каде го чека пораз! 👑',
+                wrongFeedback: '❌ Не! Размисли каде се прави тактичка жртва на ловецот за да се отвори црниот крал.'
+            },
+            {
+                fen: '6k1/8/8/8/8/8/1r6/R2K4 w - - 0 1',
+                orientation: 'black',
+                text: 'Петко вели: Ајде да го завршиме белиот крал со класичен Ladder Мат (Скалила)! Црниот е на потег, каде треба да застане вториот топ за да го затвори кралот на последната линија?',
+                sourceSquare: 'b2',
+                targetSquare: 'a2',
+                correctFeedback: '🧱 ОДЛИЧНО! Го затвори со Ra2! Сега белиот крал е притиснат на работ и во следниот потег паѓа комплетен мат со скалила! 🪜💥',
+                wrongFeedback: '❌ Не! Со тој потег му даваш простор на белиот крал да избега нагоре. Користи ги топовите како скалила!'
+            },
+            {
+                // ТВОЈАТА ЛЕГЕНДАРНА ПОБЕДА ОД СЛИКАТА 1000001167.jpg!
+                fen: 'Q6B/8/7R/8/4N1N1/4N3/1K6/4n1k1 w - - 0 1',
+                orientation: 'white',
+                text: 'Петко вели: ЛЕГЕНДАРНАТА ПАРТИЈА! Белиот има дури 4 коњи на таблата! Најди го финалниот потег со коњот од е1 што го матира црниот крал во аголот!',
+                sourceSquare: 'e1',
+                targetSquare: 'f3', // Ne1-f3# ЕПСКИ МАТ СО 4 КОЊИ!
+                correctFeedback: '🏆 ЕПСКА ПОБЕДА! Nf3# е брутален шах-мат! Ова оди во историјата на шахот, четири коњи го опколија кутриот крал! Неверојатна партија! 👑🐴🔥',
+                wrongFeedback: '❌ Пробај пак! Погледни го коњот најдолу и како може да скокне за да зададе конечен удар!'
             }
         ];
 
-        // Проверка на лозинка
         function checkPassword() {
             var input = document.getElementById('pass-input').value;
             if (input === secret) {
                 document.getElementById('login-screen').style.display = 'none';
                 document.getElementById('game-screen').style.display = 'block';
-                // Ја вчитуваме првата загатка откако ќе се логира
                 loadPuzzle(currentPuzzleIndex);
             } else {
                 document.getElementById('login-err').innerText = "Погрешна лозинка! Пробај пак.";
@@ -212,19 +234,17 @@
             var puzzle = puzzles[currentPuzzleIndex];
             var statusDiv = document.getElementById('text-status');
 
-            // Проверка дали играчот го повлекол точниот потег за загатката
             if (source === puzzle.sourceSquare && target === puzzle.targetSquare) {
                 statusDiv.innerText = puzzle.correctFeedback;
                 statusDiv.style.color = '#4caf50';
                 
-                // По 2 секунди автоматски оди на следната загатка
                 setTimeout(function() {
                     changePuzzle(1);
-                }, 2000);
+                }, 3000);
             } else {
                 statusDiv.innerText = puzzle.wrongFeedback;
                 statusDiv.style.color = '#f44336';
-                return 'snapback'; // Го враќа потегот назад ако е погрешен
+                return 'snapback';
             }
         }
 
