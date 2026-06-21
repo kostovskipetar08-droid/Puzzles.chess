@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Шаховски Загатки</title>
+    <title>Шаховски Загатки во Живо</title>
+    <!-- Стилови за таблата -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
     <style>
         body {
@@ -52,131 +53,125 @@
         .nav-btn:hover { background-color: #505050; }
         #text-status {
             font-size: 16px;
-            margin-bottom: 15px;
+            margin: 10px 0;
             min-height: 45px;
             color: #ffb703;
-        }
-        .options-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 10px;
-        }
-        .option-btn {
-            background-color: #0288d1;
-            color: white;
-            border: none;
-            padding: 12px;
-            font-size: 15px;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: 0.2s;
             font-weight: bold;
         }
-        .option-btn:hover { background-color: #039be5; }
+        .hint {
+            color: #888;
+            font-size: 13px;
+            margin-top: 5px;
+        }
     </style>
 </head>
 <body>
 
-    <h1>♟️ Шаховски Загатки</h1>
+    <h1>♟️ Влечи и Реши: Шаховски Загатки</h1>
     
     <div id="board"></div>
 
     <div class="container">
         <div class="nav-buttons">
             <button class="nav-btn" onclick="changePuzzle(-1)">◀ Претходна</button>
-            <span id="puzzle-number" style="align-self: center; font-weight: bold;">Пузала 1/3</span>
+            <span id="puzzle-number" style="align-self: center; font-weight: bold;">Загатка 1/3</span>
             <button class="nav-btn" onclick="changePuzzle(1)">Следна ▶</button>
         </div>
 
-        <div id="text-status">Петко вели: Спречи го матот! Дамата напаѓа на h5. Како ќе се одбраниш?</div>
-
-        <div class="options-grid" id="options-container">
-            <!-- Копчињата за потези се генерираат автоматски од JavaScript -->
-        </div>
+        <div id="text-status">Влечи ги фигурите за да го одиграш точниот потег!</div>
+        <div class="hint">Повлечи ја фигурата од едно на друго поле.</div>
     </div>
 
+    <!-- Вчитување скрипти (Вклучувајќи ја и chess.js за логика) -->
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
     <script>
-        // База на пузли
+        // Датабаза со точните потези (користејќи стандардна шаховска нотација од-до)
         var puzzles = [
             {
                 fen: 'rnbqkbnr/pppp1p1p/6p1/4p2Q/3PP3/8/PPP2PPP/RNB1KBNR b KQkq - 1 3',
                 orientation: 'black',
-                text: 'Петко вели: Спречи го Школскиот мат од дамата на h5! Кој е најдобар потег за црниот?',
-                options: [
-                    { text: 'Оди со пешак на g6', correct: true, feedback: '🎉 Точно! Ја блокираш дамата и ја напаѓаш со пешакот.' },
-                    { text: 'Развиј коњ на Nf6', correct: false, feedback: '❌ Грешка! Дамата веднаш ќе те матира со коњот на f7.' },
-                    { text: 'Помери пешак на e6', correct: false, feedback: '❌ Грешка! Белата дама сепак прави шах-мат.' }
-                ]
+                text: 'Петко вели: Спречи го Школскиот мат! Белата дама напаѓа на h5. Кој е точниот потег за Црниот?',
+                sourceSquare: 'g7',
+                targetSquare: 'g6', // Пешак на g6 е точниот потег
+                correctFeedback: '🎉 БРАВО! Ја блокираше дамата. Се спаси од мат! Одиме на следната...',
+                wrongFeedback: '❌ Грешка! Ако одиш таму, белиот ќе те матира во следниот потег. Пробај пак!'
             },
             {
                 fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3',
                 orientation: 'black',
-                text: 'Петко вели: Белиот се спрема за мат со дамата на f7. Најди ја одбраната!',
-                options: [
-                    { text: 'Излези со коњ на Nf6', correct: true, feedback: '🎉 Точно! Коњот го брани полето f7 и ја брка дамата.' },
-                    { text: 'Помери го пешакот на h6', correct: false, feedback: '❌ Не! Вака не го браниш полето f7, белиот те матира.' },
-                    { text: 'Помери го кралот на e7', correct: false, feedback: '❌ Нема потреба, само си ја губиш рокадата без причина.' }
-                ]
+                text: 'Петко вели: Белиот се спрема да те матира на f7. Најди го најдобриот одбранбен потег!',
+                sourceSquare: 'g8',
+                targetSquare: 'f6', // Коњ на f6 е точниот потег
+                correctFeedback: '🎉 ТОЧНО! Коњот на f6 го брани полето f7 и ја напаѓа дамата. Одлично!',
+                wrongFeedback: '❌ Грешка! Го остави полето f7 небрането и белиот те матираше. Обиди се пак!'
             },
             {
                 fen: 'rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3',
                 orientation: 'white',
-                text: 'Петко вели: Ова е Француска одбрана. Ти играш со бели, кој е најстандардниот потег?',
-                options: [
-                    { text: 'Турни го пешакот на e5', correct: true, feedback: '🎉 Точно! Тоа е Advance Variation во Француска одбрана.' },
-                    { text: 'Излези со дамата на h5', correct: false, feedback: '❌ Премногу рано излегување со дамата, црниот лесно ќе се одбрани.' },
-                    { text: 'Изеди го пешакот со exd5', correct: true, feedback: '🎉 Исто така точно! Тоа е Exchange Variation. Има два точни одговори тука.' }
-                ]
+                text: 'Петко вели: Ова е Француска одбрана. Играш со бели фигури. Турни го пешакот напред во центарот!',
+                sourceSquare: 'e4',
+                targetSquare: 'e5', // Пешак на e5 (Advance Variation)
+                correctFeedback: '🎉 ОДЛИЧНО! Го затвори центарот со e5 и зема простор на таблата. Комплетирано!',
+                wrongFeedback: '❌ Пробај пак! Има и други потези, ама Петко во оваа загатка бара да го турниш пешакот напред.'
             }
         ];
 
         var currentPuzzleIndex = 0;
         var board;
+        var game = new Chess();
+
+        function onDragStart (source, piece, position, orientation) {
+            // Не дозволувај влечење ако играта е готова или се влече фигура од погрешна боја
+            var puzzle = puzzles[currentPuzzleIndex];
+            if (game.game_over()) return false;
+            if (puzzle.orientation === 'white' && piece.search(/^b/) !== -1) return false;
+            if (puzzle.orientation === 'black' && piece.search(/^w/) !== -1) return false;
+        }
+
+        function onDrop (source, target, piece, newPos, oldPos, orientation) {
+            var puzzle = puzzles[currentPuzzleIndex];
+            var statusDiv = document.getElementById('text-status');
+
+            // Провери дали играчот го направил точно бараниот потег
+            if (source === puzzle.sourceSquare && target === puzzle.targetSquare) {
+                statusDiv.innerText = puzzle.correctFeedback;
+                statusDiv.style.color = '#4caf50'; // Зелено за точно
+                
+                // Автоматски префрли на следна пузла по 2 секунди
+                setTimeout(function() {
+                    changePuzzle(1);
+                }, 2200);
+            } else {
+                statusDiv.innerText = puzzle.wrongFeedback;
+                statusDiv.style.color = '#f44336'; // Црвено за грешка
+                return 'snapback'; // Врати ја фигурата назад ако е погрешна
+            }
+        }
 
         function loadPuzzle(index) {
             var puzzle = puzzles[index];
+            game.load(puzzle.fen);
             
-            // Ажурирај текст и број на пузла
             document.getElementById('puzzle-number').innerText = 'Загатка ' + (index + 1) + '/' + puzzles.length;
             document.getElementById('text-status').innerText = puzzle.text;
             document.getElementById('text-status').style.color = '#ffb703';
 
-            // Намести ја таблата
             var config = {
                 position: puzzle.fen,
-                draggable: false,
-                orientation: puzzle.orientation
+                draggable: true, // СЕГА Е ОВОЗМОЖЕНО ВЛЕЧЕЊЕТО!
+                orientation: puzzle.orientation,
+                pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+                onDragStart: onDragStart,
+                onDrop: onDrop
             };
             
             if (board) {
-                board.position(puzzle.fen);
-                board.orientation(puzzle.orientation);
-            } else {
-                board = Chessboard('board', config);
+                board.destroy();
             }
-
-            // Направи ги копчињата за избор
-            var optionsContainer = document.getElementById('options-container');
-            optionsContainer.innerHTML = ''; // Исчисти стари копчиња
-
-            puzzle.options.forEach(function(option) {
-                var btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.innerText = option.text;
-                btn.onclick = function() {
-                    var statusDiv = document.getElementById('text-status');
-                    statusDiv.innerText = option.feedback;
-                    if (option.correct) {
-                        statusDiv.style.color = '#4caf50'; // Зелено за точно
-                    } else {
-                        statusDiv.style.color = '#f44336'; // Црвено за грешка
-                    }
-                };
-                optionsContainer.appendChild(btn);
-            });
+            board = Chessboard('board', config);
         }
 
         function changePuzzle(direction) {
@@ -186,10 +181,10 @@
             loadPuzzle(currentPuzzleIndex);
         }
 
-        // Вчитај ја првата пузла на стартот
         $(document).ready(function() {
             loadPuzzle(currentPuzzleIndex);
         });
     </script>
 </body>
 </html>
+
