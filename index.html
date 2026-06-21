@@ -3,188 +3,227 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Шаховски Загатки во Живо</title>
-    <!-- Стилови за таблата -->
+    <title>Шах против Петко (Поправена Верзија)</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
     <style>
         body {
-            background-color: #1e1e1e;
-            color: #e0e0e0;
+            background-color: #2b1d12;
+            color: #f5ead6;
             font-family: Arial, sans-serif;
             text-align: center;
             padding: 10px;
             margin: 0;
         }
-        h1 {
-            color: #ffb703;
-            font-size: 24px;
-            margin-bottom: 5px;
+        .main-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
         }
         #board {
-            margin: 15px auto;
-            width: 340px;
-            max-width: 95%;
-            border: 3px solid #333;
-            border-radius: 4px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            width: 450px;
+            max-width: 95vw;
+            border: 4px solid #4a3525;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
         }
-        .container {
-            max-width: 400px;
-            margin: 0 auto;
-            background: #252526;
+        .panel {
+            background-color: #3d2b1f;
+            border: 2px solid #5c402f;
             padding: 15px;
+            width: 90%;
+            max-width: 450px;
             border-radius: 8px;
-            border: 1px solid #3c3c3c;
+            margin-top: 15px;
+            box-sizing: border-box;
         }
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-        }
-        .nav-btn {
-            background-color: #3a3a3a;
-            color: #fff;
-            border: none;
-            padding: 8px 15px;
-            cursor: pointer;
+        h2 { color: #d4a373; margin: 5px 0; }
+        #status-box { font-weight: bold; color: #ffddaa; margin: 10px 0; font-size: 16px; }
+        select, button {
+            background-color: #5c402f;
+            color: white;
+            border: 1px solid #d4a373;
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
             border-radius: 4px;
-            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
         }
-        .nav-btn:hover { background-color: #505050; }
-        #text-status {
-            font-size: 16px;
-            margin: 10px 0;
-            min-height: 45px;
-            color: #ffb703;
-            font-weight: bold;
-        }
-        .hint {
-            color: #888;
-            font-size: 13px;
-            margin-top: 5px;
+        button:hover { background-color: #72523c; }
+        
+        /* Автоматско прилагодување за компјутерски екран */
+        @media (min-width: 800px) {
+            .main-wrapper { flex-direction: row; justify-content: center; gap: 30px; padding-top: 30px; }
+            #board { width: 500px; }
+            .panel { margin-top: 0; width: 400px; }
         }
     </style>
 </head>
 <body>
 
-    <h1>♟️ Влечи и Реши: Шаховски Загатки</h1>
-    
-    <div id="board"></div>
-
-    <div class="container">
-        <div class="nav-buttons">
-            <button class="nav-btn" onclick="changePuzzle(-1)">◀ Претходна</button>
-            <span id="puzzle-number" style="align-self: center; font-weight: bold;">Загатка 1/3</span>
-            <button class="nav-btn" onclick="changePuzzle(1)">Следна ▶</button>
-        </div>
-
-        <div id="text-status">Влечи ги фигурите за да го одиграш точниот потег!</div>
-        <div class="hint">Повлечи ја фигурата од едно на друго поле.</div>
+    <div id="login-screen" style="padding: 50px 20px;">
+        <h2>Внесете ја лозинката за играта:</h2>
+        <input type="password" id="pass-input" style="padding: 10px; width: 200px; font-size: 16px; border-radius: 4px; text-align: center;"><br><br>
+        <button onclick="checkPassword()" style="width: 220px; font-size: 16px;">Влези</button>
+        <p id="login-err" style="color: #ff6b6b; font-weight: bold;"></p>
     </div>
 
-    <!-- Вчитување скрипти (Вклучувајќи ја и chess.js за логика) -->
+    <div id="game-screen" class="main-wrapper" style="display: none;">
+        <div>
+            <h2>♟️ Твојата Шаховска Табла</h2>
+            <div id="board"></div>
+        </div>
+
+        <div class="panel">
+            <h2>⚙️ Систем и Контрола</h2>
+            
+            <label>Избери страна:</label>
+            <select id="side-select" onchange="resetGame()">
+                <option value="white">Играј како Бел</option>
+                <option value="black" selected>Играј како Црн</option>
+            </select>
+
+            <div id="status-box">Петко вели: На потег си! Размисли добро.</div>
+            
+            <button onclick="resetGame()">Ресетирај ја таблата</button>
+        </div>
+    </div>
+
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
     <script>
-        // Датабаза со точните потези (користејќи стандардна шаховска нотација од-до)
-        var puzzles = [
-            {
-                fen: 'rnbqkbnr/pppp1p1p/6p1/4p2Q/3PP3/8/PPP2PPP/RNB1KBNR b KQkq - 1 3',
-                orientation: 'black',
-                text: 'Петко вели: Спречи го Школскиот мат! Белата дама напаѓа на h5. Кој е точниот потег за Црниот?',
-                sourceSquare: 'g7',
-                targetSquare: 'g6', // Пешак на g6 е точниот потег
-                correctFeedback: '🎉 БРАВО! Ја блокираше дамата. Се спаси од мат! Одиме на следната...',
-                wrongFeedback: '❌ Грешка! Ако одиш таму, белиот ќе те матира во следниот потег. Пробај пак!'
-            },
-            {
-                fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3',
-                orientation: 'black',
-                text: 'Петко вели: Белиот се спрема да те матира на f7. Најди го најдобриот одбранбен потег!',
-                sourceSquare: 'g8',
-                targetSquare: 'f6', // Коњ на f6 е точниот потег
-                correctFeedback: '🎉 ТОЧНО! Коњот на f6 го брани полето f7 и ја напаѓа дамата. Одлично!',
-                wrongFeedback: '❌ Грешка! Го остави полето f7 небрането и белиот те матираше. Обиди се пак!'
-            },
-            {
-                fen: 'rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3',
-                orientation: 'white',
-                text: 'Петко вели: Ова е Француска одбрана. Играш со бели фигури. Турни го пешакот напред во центарот!',
-                sourceSquare: 'e4',
-                targetSquare: 'e5', // Пешак на e5 (Advance Variation)
-                correctFeedback: '🎉 ОДЛИЧНО! Го затвори центарот со e5 и зема простор на таблата. Комплетирано!',
-                wrongFeedback: '❌ Пробај пак! Има и други потези, ама Петко во оваа загатка бара да го турниш пешакот напред.'
-            }
-        ];
-
-        var currentPuzzleIndex = 0;
-        var board;
+        var secret = "pasvord.sah.otvaranja.";
+        var board = null;
         var game = new Chess();
+        var playerColor = 'b'; // По дефолт како на сликата е Црн
 
-        function onDragStart (source, piece, position, orientation) {
-            // Не дозволувај влечење ако играта е готова или се влече фигура од погрешна боја
-            var puzzle = puzzles[currentPuzzleIndex];
-            if (game.game_over()) return false;
-            if (puzzle.orientation === 'white' && piece.search(/^b/) !== -1) return false;
-            if (puzzle.orientation === 'black' && piece.search(/^w/) !== -1) return false;
-        }
-
-        function onDrop (source, target, piece, newPos, oldPos, orientation) {
-            var puzzle = puzzles[currentPuzzleIndex];
-            var statusDiv = document.getElementById('text-status');
-
-            // Провери дали играчот го направил точно бараниот потег
-            if (source === puzzle.sourceSquare && target === puzzle.targetSquare) {
-                statusDiv.innerText = puzzle.correctFeedback;
-                statusDiv.style.color = '#4caf50'; // Зелено за точно
-                
-                // Автоматски префрли на следна пузла по 2 секунди
-                setTimeout(function() {
-                    changePuzzle(1);
-                }, 2200);
+        function checkPassword() {
+            var input = document.getElementById('pass-input').value;
+            if (input === secret) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'flex';
+                initGame();
             } else {
-                statusDiv.innerText = puzzle.wrongFeedback;
-                statusDiv.style.color = '#f44336'; // Црвено за грешка
-                return 'snapback'; // Врати ја фигурата назад ако е погрешна
+                document.getElementById('login-err').innerText = "Погрешна лозинка! Пробај пак.";
             }
         }
 
-        function loadPuzzle(index) {
-            var puzzle = puzzles[index];
-            game.load(puzzle.fen);
+        function initGame() {
+            playerColor = document.getElementById('side-select').value === 'white' ? 'w' : 'b';
             
-            document.getElementById('puzzle-number').innerText = 'Загатка ' + (index + 1) + '/' + puzzles.length;
-            document.getElementById('text-status').innerText = puzzle.text;
-            document.getElementById('text-status').style.color = '#ffb703';
-
             var config = {
-                position: puzzle.fen,
-                draggable: true, // СЕГА Е ОВОЗМОЖЕНО ВЛЕЧЕЊЕТО!
-                orientation: puzzle.orientation,
+                draggable: true,
+                position: 'start',
+                orientation: playerColor === 'w' ? 'white' : 'black',
                 pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
                 onDragStart: onDragStart,
-                onDrop: onDrop
+                onDrop: onDrop,
+                onSnapEnd: onSnapEnd
             };
             
-            if (board) {
-                board.destroy();
-            }
             board = Chessboard('board', config);
+            updateStatus();
+
+            // Ако играчот избрал црни фигури, компјутерот веднаш го игра првиот потег
+            if (playerColor === 'b' && game.turn() === 'w') {
+                setTimeout(makeComputerMove, 500);
+            }
         }
 
-        function changePuzzle(direction) {
-            currentPuzzleIndex += direction;
-            if (currentPuzzleIndex < 0) currentPuzzleIndex = puzzles.length - 1;
-            if (currentPuzzleIndex >= puzzles.length) currentPuzzleIndex = 0;
-            loadPuzzle(currentPuzzleIndex);
+        function onDragStart (source, piece, position, orientation) {
+            if (game.game_over()) return false;
+            // Дозволи влечење само на фигурите кои се на потег и се на играчот
+            if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+                (game.turn() === 'b' && piece.search(/^w/) !== -1) ||
+                (game.turn() !== playerColor)) {
+                return false;
+            }
         }
 
-        $(document).ready(function() {
-            loadPuzzle(currentPuzzleIndex);
-        });
+        function onDrop (source, target) {
+            var move = game.move({
+                from: source,
+                to: target,
+                promotion: 'q' // автоматска промоција во дама за едноставност на мобилен
+            });
+
+            if (move === null) return 'snapback';
+            updateStatus();
+
+            // Повикај го ботот по потегот на играчот
+            if (!game.game_over()) {
+                setTimeout(makeComputerMove, 600);
+            }
+        }
+
+        function onSnapEnd () {
+            board.position(game.fen());
+        }
+
+        // Поправена мобилна и стабилна верзија на компјутерскиот бот (Stockfish алтернатива во код)
+        function makeComputerMove() {
+            if (game.game_over()) return;
+
+            var moves = game.moves({ verbose: true });
+            if (moves.length === 0) return;
+
+            // Едноставен, брз и сигурен алгоритам за мобилни уреди кој бара мат или напаѓа
+            var selectedMove = moves[Math.floor(Math.random() * moves.length)];
+            
+            // Проверка за заземање фигури (за да биде паметен како на сликата)
+            for (var i = 0; i < moves.length; i++) {
+                if (moves[i].flags.includes('c')) {
+                    selectedMove = moves[i]; // Ако може да изеде нешто, јаде!
+                }
+                // Проверува дали потегот води до моментален мат
+                game.move(moves[i]);
+                if (game.in_checkmate()) {
+                    game.undo();
+                    selectedMove = moves[i];
+                    break;
+                }
+                game.undo();
+            }
+
+            game.move(selectedMove);
+            board.position(game.fen());
+            updateStatus();
+        }
+
+        // Точна проверка кој победил и статус пораки
+        function updateStatus() {
+            var statusBox = document.getElementById('status-box');
+            
+            if (game.in_checkmate()) {
+                if (game.turn() === playerColor) {
+                    statusBox.innerHTML = "❌ Шах-мат! Ботот победи овој пат. Обиди се пак! ♟️";
+                    statusBox.style.color = "#ff6b6b";
+                } else {
+                    statusBox.innerHTML = "🎉 ЧЕСТИТКИ! Го матираше компјутерот! Велемајсторски потег! 👑";
+                    statusBox.style.color = "#9bf6ff";
+                }
+            } else if (game.in_draw()) {
+                statusBox.innerHTML = "🤝 РЕМИ! Партијата заврши нерешено.";
+                statusBox.style.color = "#bdbdbd";
+            } else {
+                if (game.turn() === playerColor) {
+                    statusBox.innerHTML = "🟢 Петко вели: Ти си на потег. Влечи со прст!";
+                    statusBox.style.color = "#ffbd03";
+                } else {
+                    statusBox.innerHTML = "⏳ Петко размислува...";
+                    statusBox.style.color = "#888";
+                }
+            }
+        }
+
+        function resetGame() {
+            game.reset();
+            initGame();
+        }
     </script>
 </body>
 </html>
-
